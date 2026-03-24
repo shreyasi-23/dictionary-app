@@ -43,161 +43,67 @@ const extractFromEntry = <K extends keyof DictionaryAPIResponse> (
   return data?.[0]?.[key] ?? undefined;
 };
 
-const clearDefinitionsSection = (): HTMLElement => {
+const displayWordDefinition = (meanings: Meaning[] | undefined): void => {
   const definitionsSection = document.getElementById(
     "definitions"
   ) as HTMLElement;
   definitionsSection.innerHTML = "";
-  return definitionsSection;
-};
 
-const createDefinitionsHeading = (): HTMLElement => {
-  const definitionsHeading: HTMLElement = document.createElement("h1");
-  definitionsHeading.classList.add("text-2xl", "font-semibold");
-  definitionsHeading.innerText = "Definitions";
-  return definitionsHeading;
-};
-
-const createDefinitionDiv = (): HTMLElement => {
-  const definitionDiv = document.createElement("div");
-  definitionDiv.classList.add("bg-sky-50");
-  return definitionDiv;
-};
-
-const createPartOfSpeechElement = (partOfSpeech: string): HTMLElement => {
-  const partOfSpeechName: HTMLElement = document.createElement("p");
-  partOfSpeechName.classList.add(
-    "px-4",
-    "py-2",
-    "font-semibold",
-    "text-white",
-    "bg-sky-600",
-  );
-  partOfSpeechName.innerText = partOfSpeech;
-  return partOfSpeechName;
-};
-
-const createDefinitionsList = (): HTMLElement => {
-  const definitionsList: HTMLElement = document.createElement("ul");
-  definitionsList.classList.add(
-    "p-2",
-    "ml-6",
-    "font-light",
-    "list-disc",
-    "text-sky-700",
-  );
-  return definitionsList;
-};
-
-const createDefinitionItem = (definitionObj: Definition): HTMLElement => {
-  const definitionsItem: HTMLElement = document.createElement("li");
-  definitionsItem.innerText = definitionObj.definition;
-  return definitionsItem;
-};
-
-const displayWordDefinition = (meanings: Meaning[] | undefined): void => {
-  const definitionsSection: HTMLElement = clearDefinitionsSection();
-
-  const definitionsHeading: HTMLElement = createDefinitionsHeading();
-  definitionsSection.appendChild(definitionsHeading);
+  definitionsSection.innerHTML += `
+    <h1 class="text-2xl font-semibold">Definitions</h1>
+  `;
 
   meanings?.forEach((meaning: Meaning) => {
-    const definitionDiv: HTMLElement = createDefinitionDiv();
-    definitionsSection.appendChild(definitionDiv);
+    const definitionItems = meaning.definitions
+      .map((def) => `<li>${def.definition}</li>`)
+      .join("");
 
-    const { partOfSpeech, definitions } = meaning;
-
-    const partOfSpeechName: HTMLElement = createPartOfSpeechElement(partOfSpeech);
-    definitionDiv.appendChild(partOfSpeechName);
-
-    const definitionsList: HTMLElement = createDefinitionsList();
-    definitionDiv.appendChild(definitionsList);
-
-    const definitionListItems: HTMLElement[] = definitions.map(createDefinitionItem);
-    definitionsList.append(...definitionListItems);
+    definitionsSection.innerHTML += `
+      <div class="bg-sky-50">
+        <p class="px-4 py-2 font-semibold text-white bg-sky-600">
+          ${meaning.partOfSpeech}
+        </p>
+        <ul class="p-2 ml-6 font-light list-disc text-sky-700">
+          ${definitionItems}
+        </ul>
+      </div>
+    `;
   });
 };
 
-const createPhoneticsSection = (): HTMLElement => {
-  const phoneticsSection: HTMLElement = document.getElementById(
+const displayWordPhonetic = (phonetics: Phonetic[] | undefined): void => {
+  const phoneticsSection = document.getElementById(
     "phonetics"
   ) as HTMLElement;
   phoneticsSection.innerHTML = "";
   phoneticsSection.classList.add("flex", "flex-col", "gap-4");
-  return phoneticsSection;
-};
 
-const createPhoneticsHeading = (): HTMLElement => {
-  const phoneticsHeading: HTMLElement = document.createElement("h1");
-  phoneticsHeading.classList.add("text-2xl", "font-semibold");
-  phoneticsHeading.innerText = "Phonetics";
-  return phoneticsHeading;
-};
-
-const createPhoneticsDiv = (): HTMLElement => {
-  const phoneticsDiv: HTMLElement = document.createElement("div");
-  phoneticsDiv.classList.add("bg-stone-100");
-  return phoneticsDiv;
-};
-
-const createPhoneticElement = (text: string): HTMLElement => {
-  const phoneticText: HTMLElement = document.createElement("p");
-  phoneticText.classList.add("px-4", "py-3", "text-white", "bg-stone-700");
-  phoneticText.innerText = text;
-  return phoneticText;
-};
-
-const createAudioControl = (): HTMLAudioElement => {
-  const audioControl: HTMLAudioElement = document.createElement("audio");
-  audioControl.style.width = "100%";
-  audioControl.setAttribute("controls", "true");
-  return audioControl;
-};
-
-const createAudioSource = (audio: string): HTMLSourceElement => {
-  const source: HTMLSourceElement = document.createElement("source");
-  source.setAttribute("src", audio);
-  source.setAttribute("type", "audio/mpeg");
-  return source;
-};
-
-const displayWordPhonetic = (phonetics: Phonetic[] | undefined): void => {
-  const phoneticsSection: HTMLElement = createPhoneticsSection();
-
-  const phoneticsHeading: HTMLElement = createPhoneticsHeading();
-  phoneticsSection.appendChild(phoneticsHeading);
+  phoneticsSection.innerHTML += `
+    <h1 class="text-2xl font-semibold">Phonetics</h1>
+  `;
 
   phonetics?.forEach((phonetic: Phonetic) => {
-    const { text, audio } = phonetic;
+    if (!phonetic.text || !phonetic.audio) return;
 
-    if (!text || !audio) return;
-
-    const phoneticsDiv: HTMLElement = createPhoneticsDiv();
-    phoneticsSection.appendChild(phoneticsDiv);
-
-    const phoneticText: HTMLElement = createPhoneticElement(text);
-    phoneticsDiv.appendChild(phoneticText);
-
-    const audioControl: HTMLAudioElement = createAudioControl();
-    phoneticsDiv.appendChild(audioControl);
-
-    const source: HTMLSourceElement = createAudioSource(audio);
-    audioControl.appendChild(source);
-
-    audioControl.appendChild(
-      document.createTextNode(
-        "Your browser does not support the audio element.",
-      ),
-    );
+    phoneticsSection.innerHTML += `
+      <div class="bg-stone-100">
+        <p class="px-4 py-3 text-white bg-stone-700">${phonetic.text}</p>
+        <audio style="width: 100%" controls>
+          <source src="${phonetic.audio}" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+    `;
   });
 };
 
 const displayError = (message: string): void => {
-  const definitionsSection: HTMLElement = clearDefinitionsSection();
-  const error: HTMLElement = document.createElement("p");
-  error.classList.add("p-4", "text-red-600", "font-semibold");
-  error.innerText = message;
-  definitionsSection.appendChild(error);
+  const definitionsSection = document.getElementById(
+    "definitions"
+  ) as HTMLElement;
+  definitionsSection.innerHTML = `
+    <p class="p-4 text-red-600 font-semibold">${message}</p>
+  `;
 };
 
 const inputWord = document.getElementById("input") as HTMLInputElement;
